@@ -1,0 +1,8 @@
+{
+  "name": "trustvault",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {"dev": "concurrently -k \"npm --prefix server run dev\" \"npm --prefix client run dev\"", "build": "npm --prefix server run build && npm --prefix client run build", "check": "npm --prefix server run check && npm --prefix client run check", "test": "npm --prefix server test"},
+  "devDependencies": {"concurrently": "^9.1.2", "typescript": "^5.7.3"}
+}
