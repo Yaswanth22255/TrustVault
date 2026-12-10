@@ -14,7 +14,9 @@ Requirements: Node.js 20+, npm, and PostgreSQL 15+.
 2. Install each package's dependencies: `npm install`, `npm --prefix server install`, and `npm --prefix client install`.
 3. Run `npm --prefix server run db:migrate`.
 4. Run `npm run dev` (API on port 4000, Vite on port 5173).
-5. `npm run check`, `npm test`, and `npm run build` run type checks, audit hash unit tests, and production builds.
+5. `npm run check`, `npm test`, and `npm run build` run type checks, audit unit tests, and production builds. PostgreSQL-backed security integration tests run when `TEST_DATABASE_URL` is set; the CI workflow provisions a temporary database for them.
+
+For a separately hosted client and API, set the client build variable `VITE_API_BASE_URL` to the API origin. The API must set `CLIENT_ORIGIN` to the exact client origin. Production cookies use `Secure` and `SameSite=None`, so both origins must use HTTPS.
 
 ## Security design
 
