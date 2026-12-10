@@ -12,7 +12,7 @@ Requirements: Node.js 20+, npm, and PostgreSQL 15+.
 
 1. Copy `server/.env.example` to `server/.env` and set a unique `SESSION_SECRET` (32+ random bytes), `DATABASE_URL`, and storage directory.
 2. Install each package's dependencies: `npm install`, `npm --prefix server install`, and `npm --prefix client install`.
-3. Run `npm --prefix server run db:migrate`.
+3. Generate the Prisma client and apply migrations: `npm --prefix server run db:generate` then `npm --prefix server run db:migrate`.
 4. Run `npm run dev` (API on port 4000, Vite on port 5173).
 5. `npm run check`, `npm test`, and `npm run build` run type checks, audit unit tests, and production builds. PostgreSQL-backed security integration tests run when `TEST_DATABASE_URL` is set; the CI workflow provisions a temporary database for them.
 
