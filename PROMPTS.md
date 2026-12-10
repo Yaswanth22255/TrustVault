@@ -51,3 +51,13 @@ Date for all entries: 2026-12-10 (Asia/Calcutta). These entries describe work ge
 - **Correction:** Marked untested controls as pending, documented residual risks and lack of deployment, and limited automated claims to the two audit-primitive tests that actually ran.
 - **Verification:** `npm run check`, `npm test` (2 tests), Prisma validation, production builds, and npm audit (0 vulnerabilities) pass. Database integration tests and deployment verification remain outstanding.
 - **Git commit:** [42a789962e4410f744c7d4a9709fbe227103ecc7](https://github.com/Yaswanth22255/TrustVault/commit/42a789962e4410f744c7d4a9709fbe227103ecc7)
+
+## 6. Keep the audit test run deterministic
+
+- **Task/prompt:** Keep unit-test evidence aligned with the actual source test suite.
+- **Generated/recommended:** Vitest's default discovery ran both `src/audit.test.ts` and the compiled copy in `dist` after a build.
+- **Issue found:** That duplicated the same two assertions and made the test count look larger than the independent cases.
+- **Inspection:** Listed Vitest's discovered files after the production build.
+- **Correction:** Scoped the server test script to `vitest run src`.
+- **Verification:** `npm test` now reports one test file and two passing audit hash tests.
+- **Git commit:** [5de3717629eb408acb7438263096bb032d2bc330](https://github.com/Yaswanth22255/TrustVault/commit/5de3717629eb408acb7438263096bb032d2bc330)
