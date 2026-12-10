@@ -67,5 +67,12 @@ Date for all entries: 2026-12-10 (Asia/Calcutta). These entries describe work ge
 - **Task/prompt:** Continue implementing TrustVault's authorization guarantees and preserve a truthful commit-by-commit development record.
 - **Generated/recommended:** Testable Express app bootstrap, Alice/Bob/Charlie PostgreSQL API tests, cross-origin production API configuration, and a PostgreSQL-backed GitHub Actions job.
 - **Inspection:** Found the app listener tied to module import, added CI to run migrations/checks/tests/build/audit, and marked integration results pending until the remote run completes.
-- **Verification:** Local type checks and production build pass; `npm test` passes 2 unit cases and skips 3 PostgreSQL cases because no local test database is configured. GitHub Actions run is pending.
+- **Verification:** Local type checks and production build pass; `npm test` passes 2 unit cases and skips 3 PostgreSQL cases because no local test database is configured. GitHub Actions run #8 passed all 5 tests, migrations, type checks, production builds, and the high-severity dependency audit.
 - **Git commits:** [328aea876a116c4bf5a53a7d6d3c71ed6cd709e3](https://github.com/Yaswanth22255/TrustVault/commit/328aea876a116c4bf5a53a7d6d3c71ed6cd709e3), [c8b7e2b42044673d32a91ad8cd42a86f5a009696](https://github.com/Yaswanth22255/TrustVault/commit/c8b7e2b42044673d32a91ad8cd42a86f5a009696), [797db27dc18746b198c0eb0232f7b4449659d7e7](https://github.com/Yaswanth22255/TrustVault/commit/797db27dc18746b198c0eb0232f7b4449659d7e7)
+
+## 8. Fix issues found by clean PostgreSQL CI
+
+- **Issue found:** A clean CI install lacked a generated Prisma client; the PostgreSQL adapter also could not decode the `void` result from the audit advisory lock. The integration run then exposed invalid HTTP method use in two authorization cases.
+- **Correction:** Added an explicit Prisma generation step and made the advisory-lock query return a scalar; used direct DELETE requests for delete authorization checks.
+- **Verification:** GitHub Actions [run #8](https://github.com/Yaswanth22255/TrustVault/actions/runs/48484011231) passed database migration, type checks, all five tests (two unit and three PostgreSQL integration cases), builds, and the dependency audit.
+- **Git commits:** [08906c493ec78a4e8018923a8b42dc8845592ade](https://github.com/Yaswanth22255/TrustVault/commit/08906c493ec78a4e8018923a8b42dc8845592ade), [3216b3d126b6925723594e80f816e2949eb771d6](https://github.com/Yaswanth22255/TrustVault/commit/3216b3d126b6925723594e80f816e2949eb771d6), [9e6d8bb6277c3038078d90fb80a566b959b69c76](https://github.com/Yaswanth22255/TrustVault/commit/9e6d8bb6277c3038078d90fb80a566b959b69c76).
