@@ -1,0 +1,53 @@
+# AI development log
+
+Date for all entries: 2026-12-10 (Asia/Calcutta). These entries describe work generated from the user's pasted TrustVault master prompt during this session. They do not claim earlier prompts, tool outputs, test runs, or commits. The linked GitHub repository started with one commit (`6674d09a84aed80704aeb794f50484ebddbca9f3`, README only). All work entries point to commits that exist in this repository.
+
+## 1. Repository and architecture assessment
+
+- **Task/prompt:** Inspect the existing project, retain a suitable stack, and preserve existing Git history.
+- **Generated/recommended:** React/Vite TypeScript, Express/TypeScript, PostgreSQL/Prisma, server sessions, and private file handling.
+- **Issue found:** The attached workspace was not a Git checkout. A first npm workspace setup also failed because this Windows environment rejected workspace symlinks.
+- **Inspection:** Read the supplied master prompt, cloned and inspected the linked `main` branch, and checked the install failure.
+- **Correction:** Worked from a clone of the GitHub repository, retained its initial README commit, and used independent client/server install scripts.
+- **Verification:** Confirmed the remote branch initially contained only `6674d09a84aed80704aeb794f50484ebddbca9f3`.
+- **Git commit:** [cf4d1ae15d94d2cf6ff6163e4cc3980b3aab33c5](https://github.com/Yaswanth22255/TrustVault/commit/cf4d1ae15d94d2cf6ff6163e4cc3980b3aab33c5)
+
+## 2. Database model and migration
+
+- **Task/prompt:** Implement relational users, documents, shares, sessions, and audit records with migrations.
+- **Generated/recommended:** Prisma PostgreSQL models, database migration SQL, unique constraints/indexes, and a trigger that rejects audit row updates/deletes.
+- **Issue found:** The initial compact Prisma schema formatting was invalid. Session storage also needed to be provisioned by the migration instead of relying on runtime table creation.
+- **Inspection:** Ran Prisma format and validation; checked the session store's expected table layout.
+- **Correction:** Formatted the schema, added the `user_sessions` table and expiry index to the migration, and set session store table creation off.
+- **Verification:** `prisma validate` passes. Applying the migration to a live PostgreSQL service remains pending because no database is configured here.
+- **Git commit:** [cf4d1ae15d94d2cf6ff6163e4cc3980b3aab33c5](https://github.com/Yaswanth22255/TrustVault/commit/cf4d1ae15d94d2cf6ff6163e4cc3980b3aab33c5)
+
+## 3. Authentication, authorization, and audit integrity
+
+- **Task/prompt:** Implement server-side authentication, immediate share revocation, view/download enforcement, owner-only management, and an append-only audit trail.
+- **Generated/recommended:** Argon2id passwords, PostgreSQL-backed Express sessions, CSRF checks, per-request live share lookups, private byte proxying, transactional audit events, and a SHA-256 hash chain.
+- **Issue found:** A client-side permission check or signed file URL could not enforce direct API access or immediate revocation. Prisma's old CLI dependency tree also surfaced security advisories during `npm audit`.
+- **Inspection:** Traced document endpoints to authorization checks; ran npm audit; reviewed PostgreSQL JSON canonicalization behavior.
+- **Correction:** Kept content behind authenticated API endpoints, added stable JSON canonicalization and a transaction advisory lock, and upgraded to patched Prisma 7 with its PostgreSQL driver adapter and patched transitive `effect` version.
+- **Verification:** Audit hash unit tests pass; server checks/build pass; `npm audit` reports zero vulnerabilities. Database-backed adversarial tests are still pending, so no G1–G5 pass is claimed.
+- **Git commit:** [68f7ecfc176783694391e2e79fd446105f3009d4](https://github.com/Yaswanth22255/TrustVault/commit/68f7ecfc176783694391e2e79fd446105f3009d4)
+
+## 4. Dashboard and sharing interface
+
+- **Task/prompt:** Build responsive authentication, document dashboard, upload/share flows, permission indicators, and audit activity.
+- **Generated/recommended:** React interface with owned/shared lists, upload, sharing management, secure preview/download controls, and an audit timeline.
+- **Issue found:** The first client TypeScript check found a share-modal syntax error and a missing type for shared-document permissions.
+- **Inspection:** Used TypeScript diagnostics to inspect the share callback and document model.
+- **Correction:** Fixed the callback and modeled shared-document properties; exposed the global audit-chain verification action only to administrators.
+- **Verification:** Client checks and production build pass.
+- **Git commit:** [47490a882ffb6d30d02e781e04ea00101a8cc3cc](https://github.com/Yaswanth22255/TrustVault/commit/47490a882ffb6d30d02e781e04ea00101a8cc3cc)
+
+## 5. Threat review and evidence
+
+- **Task/prompt:** Create `THREATS.md` and adversarial security tests; do not claim defenses that were not verified.
+- **Generated/recommended:** A threat inventory, verification checklist, and unit tests for canonical audit hashing.
+- **Issue found:** This environment has no configured PostgreSQL instance or deployment context, so independent Alice/Bob/Charlie API tests and deployment checks cannot be run.
+- **Inspection:** Separated code-level safeguards from items still needing database, browser, and deployment verification.
+- **Correction:** Marked untested controls as pending, documented residual risks and lack of deployment, and limited automated claims to the two audit-primitive tests that actually ran.
+- **Verification:** `npm run check`, `npm test` (2 tests), Prisma validation, production builds, and npm audit (0 vulnerabilities) pass. Database integration tests and deployment verification remain outstanding.
+- **Git commit:** [7449dd66c2cfe12017bc2618179120d86236523e](https://github.com/Yaswanth22255/TrustVault/commit/7449dd66c2cfe12017bc2618179120d86236523e)
