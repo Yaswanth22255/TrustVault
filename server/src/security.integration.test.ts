@@ -29,6 +29,10 @@ function mutating(agent: Agent, path: string, account: Account) {
   return agent.post(path).set('Origin', origin).set('x-csrf-token', account.csrf);
 }
 
+function deleting(agent: Agent, path: string, account: Account) {
+  return agent.delete(path).set('Origin', origin).set('x-csrf-token', account.csrf);
+}
+
 integration('TrustVault PostgreSQL security integration', () => {
   beforeAll(async () => {
     if (!testDatabaseUrl) return;
@@ -77,11 +81,10 @@ integration('TrustVault PostgreSQL security integration', () => {
 
     await mutating(bob.agent, `/api/v1/documents/${documentId}/shares/${shareId}`, bob)
       .send({ permission: 'download' }).expect(404);
-    await mutating(bob.agent, `/api/v1/documents/${documentId}/shares/${shareId}`, bob)
-      .delete().expect(404);
+    await deleting(bob.agent, `/api/v1/documents/${documentId}/shares/${shareId}`, bob).expect(404);
     await mutating(charlie.agent, `/api/v1/documents/${documentId}/shares`, charlie)
       .send({ email: charlie.email, permission: 'download' }).expect(404);
-    await mutating(charlie.agent, `/api/v1/documents/${documentId}`, charlie).delete().expect(404);
+    await deleting(charlie.agent, `/api/v1/documents/${documentId}`, charlie).expect(404);
 
     await alice.agent.patch(`/api/v1/documents/${documentId}/shares/${shareId}`)
       .set('Origin', origin).set('x-csrf-token', alice.csrf).send({ permission: 'download' }).expect(200);
