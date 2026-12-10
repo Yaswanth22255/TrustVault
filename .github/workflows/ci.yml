@@ -41,6 +41,7 @@ jobs:
             client/package-lock.json
       - run: npm ci
       - run: npm --prefix server ci
+      - run: npm --prefix server run db:generate
       - run: npm --prefix client ci
       - run: npm --prefix server run db:migrate
       - run: npm run check
