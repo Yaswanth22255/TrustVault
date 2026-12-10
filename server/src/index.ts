@@ -30,7 +30,7 @@ app.set('trust proxy', env.NODE_ENV === 'production' ? 1 : false);
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'same-site' }, contentSecurityPolicy: { directives: { defaultSrc: ["'self'"], styleSrc: ["'self'", "'unsafe-inline'"], imgSrc: ["'self'", 'data:'], connectSrc: ["'self'"], objectSrc: ["'none'"], frameAncestors: ["'none'"] } } }));
 app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true }));
 app.use(express.json({ limit: '32kb' }));
-app.use(session({ store: new PgStore({ pool, tableName: 'user_sessions', createTableIfMissing: false }), name: 'trustvault.sid', secret: env.SESSION_SECRET, resave: false, saveUninitialized: false, cookie: { httpOnly: true, secure: env.NODE_ENV === 'production', sameSite: 'lax', maxAge: 8 * 60 * 60 * 1000, path: '/' } }));
+app.use(session({ store: new PgStore({ pool, tableName: 'user_sessions', createTableIfMissing: false }), name: 'trustvault.sid', secret: env.SESSION_SECRET, resave: false, saveUninitialized: false, cookie: { httpOnly: true, secure: env.NODE_ENV === 'production', sameSite: env.NODE_ENV === 'production' ? 'none' : 'lax', maxAge: 8 * 60 * 60 * 1000, path: '/' } }));
 
 const asyncRoute = (fn: express.RequestHandler): express.RequestHandler => (req,res,next) => Promise.resolve(fn(req,res,next)).catch(next);
 const signedIn = asyncRoute(async (req,res,next) => { if (!req.session.userId) return res.status(401).json({ error: 'Authentication required' }); const user = await prisma.user.findFirst({ where: { id: req.session.userId, isActive: true }, select: { id: true, fullName: true, email: true, role: true } }); if (!user) { req.session.destroy(() => {}); return res.status(401).json({ error: 'Authentication required' }); } res.locals.user = user; next(); });
@@ -92,5 +92,4 @@ const adminOnly=(req:express.Request,res:express.Response,next:express.NextFunct
 app.get('/api/v1/admin/users',signedIn,adminOnly,asyncRoute(async(_req,res)=>res.json(await prisma.user.findMany({select:{id:true,fullName:true,email:true,role:true,isActive:true,createdAt:true},orderBy:{createdAt:'desc'},take:200}))));
 app.get('/api/v1/admin/documents',signedIn,adminOnly,asyncRoute(async(_req,res)=>{const rows=await prisma.document.findMany({where:{deletedAt:null},include:{owner:{select:{id:true,fullName:true,email:true}}},orderBy:{createdAt:'desc'},take:200});res.json(rows.map(d=>({...d,fileSize:d.fileSize.toString(),storageKey:undefined})));}));
 app.use((err:unknown,_req:express.Request,res:express.Response,_next:express.NextFunction)=>{console.error(err);if(err instanceof z.ZodError)return res.status(400).json({error:'Invalid request'});if(err instanceof multer.MulterError)return res.status(400).json({error:'Upload rejected'});res.status(500).json({error:'Internal server error'});});
-const server=app.listen(env.PORT,()=>console.log(`TrustVault API listening on ${env.PORT}`));
-const shutdown=()=>{server.close(()=>{void prisma.$disconnect();void pool.end();});};process.on('SIGTERM',shutdown);process.on('SIGINT',shutdown);
+export { app, prisma, pool, env };
