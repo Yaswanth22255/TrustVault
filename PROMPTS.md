@@ -10,7 +10,7 @@ Date for all entries: 2026-12-10 (Asia/Calcutta). These entries describe work ge
 - **Inspection:** Read the supplied master prompt, cloned and inspected the linked `main` branch, and checked the install failure.
 - **Correction:** Worked from a clone of the GitHub repository, retained its initial README commit, and used independent client/server install scripts.
 - **Verification:** Confirmed the remote branch initially contained only `6674d09a84aed80704aeb794f50484ebddbca9f3`.
-- **Git commit:** [cf4d1ae15d94d2cf6ff6163e4cc3980b3aab33c5](https://github.com/Yaswanth22255/TrustVault/commit/cf4d1ae15d94d2cf6ff6163e4cc3980b3aab33c5)
+- **Git commit:** [1e466707b14e1ae9960ac6624096b6c1395d4171](https://github.com/Yaswanth22255/TrustVault/commit/1e466707b14e1ae9960ac6624096b6c1395d4171)
 
 ## 2. Database model and migration
 
@@ -20,7 +20,7 @@ Date for all entries: 2026-12-10 (Asia/Calcutta). These entries describe work ge
 - **Inspection:** Ran Prisma format and validation; checked the session store's expected table layout.
 - **Correction:** Formatted the schema, added the `user_sessions` table and expiry index to the migration, and set session store table creation off.
 - **Verification:** `prisma validate` passes. Applying the migration to a live PostgreSQL service remains pending because no database is configured here.
-- **Git commit:** [cf4d1ae15d94d2cf6ff6163e4cc3980b3aab33c5](https://github.com/Yaswanth22255/TrustVault/commit/cf4d1ae15d94d2cf6ff6163e4cc3980b3aab33c5)
+- **Git commit:** [1e466707b14e1ae9960ac6624096b6c1395d4171](https://github.com/Yaswanth22255/TrustVault/commit/1e466707b14e1ae9960ac6624096b6c1395d4171)
 
 ## 3. Authentication, authorization, and audit integrity
 
@@ -30,7 +30,7 @@ Date for all entries: 2026-12-10 (Asia/Calcutta). These entries describe work ge
 - **Inspection:** Traced document endpoints to authorization checks; ran npm audit; reviewed PostgreSQL JSON canonicalization behavior.
 - **Correction:** Kept content behind authenticated API endpoints, added stable JSON canonicalization and a transaction advisory lock, and upgraded to patched Prisma 7 with its PostgreSQL driver adapter and patched transitive `effect` version.
 - **Verification:** Audit hash unit tests pass; server checks/build pass; `npm audit` reports zero vulnerabilities. Database-backed adversarial tests are still pending, so no G1–G5 pass is claimed.
-- **Git commit:** [68f7ecfc176783694391e2e79fd446105f3009d4](https://github.com/Yaswanth22255/TrustVault/commit/68f7ecfc176783694391e2e79fd446105f3009d4)
+- **Git commit:** [237888fc4131519b164d95219e56f77807505319](https://github.com/Yaswanth22255/TrustVault/commit/237888fc4131519b164d95219e56f77807505319)
 
 ## 4. Dashboard and sharing interface
 
@@ -40,7 +40,7 @@ Date for all entries: 2026-12-10 (Asia/Calcutta). These entries describe work ge
 - **Inspection:** Used TypeScript diagnostics to inspect the share callback and document model.
 - **Correction:** Fixed the callback and modeled shared-document properties; exposed the global audit-chain verification action only to administrators.
 - **Verification:** Client checks and production build pass.
-- **Git commit:** [47490a882ffb6d30d02e781e04ea00101a8cc3cc](https://github.com/Yaswanth22255/TrustVault/commit/47490a882ffb6d30d02e781e04ea00101a8cc3cc)
+- **Git commit:** [89950fac8f32df5a0ef4f620dd85f22718c80724](https://github.com/Yaswanth22255/TrustVault/commit/89950fac8f32df5a0ef4f620dd85f22718c80724)
 
 ## 5. Threat review and evidence
 
@@ -50,4 +50,4 @@ Date for all entries: 2026-12-10 (Asia/Calcutta). These entries describe work ge
 - **Inspection:** Separated code-level safeguards from items still needing database, browser, and deployment verification.
 - **Correction:** Marked untested controls as pending, documented residual risks and lack of deployment, and limited automated claims to the two audit-primitive tests that actually ran.
 - **Verification:** `npm run check`, `npm test` (2 tests), Prisma validation, production builds, and npm audit (0 vulnerabilities) pass. Database integration tests and deployment verification remain outstanding.
-- **Git commit:** [7449dd66c2cfe12017bc2618179120d86236523e](https://github.com/Yaswanth22255/TrustVault/commit/7449dd66c2cfe12017bc2618179120d86236523e)
+- **Git commit:** [42a789962e4410f744c7d4a9709fbe227103ecc7](https://github.com/Yaswanth22255/TrustVault/commit/42a789962e4410f744c7d4a9709fbe227103ecc7)
