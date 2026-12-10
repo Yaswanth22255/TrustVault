@@ -1,0 +1,14 @@
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE TYPE "Role" AS ENUM ('USER','ADMIN');
+CREATE TYPE "Permission" AS ENUM ('VIEW','DOWNLOAD');
+CREATE TYPE "AuditAction" AS ENUM ('LOGIN','UPLOAD','SHARE','REVOKE','PERMISSION_CHANGE','VIEW','DOWNLOAD','DELETE','DENIED');
+CREATE TABLE users (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), full_name VARCHAR(120) NOT NULL, email VARCHAR(254) NOT NULL UNIQUE, password_hash TEXT NOT NULL, role "Role" NOT NULL DEFAULT 'USER', is_active BOOLEAN NOT NULL DEFAULT TRUE, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE documents (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), owner_id UUID NOT NULL REFERENCES users(id), original_filename VARCHAR(255) NOT NULL, storage_key TEXT NOT NULL UNIQUE, mime_type VARCHAR(127) NOT NULL, file_size BIGINT NOT NULL, checksum CHAR(64) NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), deleted_at TIMESTAMPTZ);
+CREATE INDEX documents_owner_created_idx ON documents(owner_id,created_at);
+CREATE TABLE document_shares (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), document_id UUID NOT NULL REFERENCES documents(id), owner_id UUID NOT NULL REFERENCES users(id), recipient_id UUID NOT NULL REFERENCES users(id), permission "Permission" NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), revoked_at TIMESTAMPTZ, UNIQUE(document_id,recipient_id));
+CREATE INDEX shares_recipient_active_idx ON document_shares(recipient_id,revoked_at);
+CREATE TABLE user_sessions (sid VARCHAR NOT NULL PRIMARY KEY, sess JSON NOT NULL, expire TIMESTAMP(6) NOT NULL);
+CREATE INDEX IDX_user_sessions_expire ON user_sessions(expire);
+CREATE TABLE audit_logs (sequence_number BIGSERIAL PRIMARY KEY, id UUID NOT NULL UNIQUE DEFAULT gen_random_uuid(), actor_id UUID REFERENCES users(id) ON DELETE SET NULL, action "AuditAction" NOT NULL, document_id UUID REFERENCES documents(id) ON DELETE SET NULL, target_user_id UUID REFERENCES users(id) ON DELETE SET NULL, timestamp TIMESTAMPTZ NOT NULL DEFAULT now(), metadata JSONB NOT NULL DEFAULT '{}', previous_hash CHAR(64) NOT NULL, current_hash CHAR(64) NOT NULL);
+CREATE FUNCTION reject_audit_mutation() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'audit log is append-only'; END $$;
+CREATE TRIGGER audit_logs_no_update BEFORE UPDATE OR DELETE ON audit_logs FOR EACH ROW EXECUTE FUNCTION reject_audit_mutation();
