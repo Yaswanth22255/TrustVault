@@ -14,7 +14,7 @@ export function hashAuditEvent(event: { actorId: string | null; action: string; 
 }
 export async function appendAudit(db: Db, event: { actorId?: string; action: AuditAction; documentId?: string; targetUserId?: string; metadata?: Record<string, unknown> }) {
   // Serialize head selection and insertion for the lifetime of the surrounding transaction.
-  await db.$queryRaw`SELECT pg_advisory_xact_lock(174901, 1)`;
+  await db.$queryRaw`SELECT 1 AS locked FROM (SELECT pg_advisory_xact_lock(174901, 1)) AS lock_guard`;
   const prior = await db.auditLog.findFirst({ orderBy: { sequenceNumber: 'desc' }, select: { currentHash: true } });
   const previousHash = prior?.currentHash ?? ZERO;
   const timestamp = new Date();
